@@ -109,10 +109,11 @@ class particleSystem {
 		const displacementScale = 0.03; // Control the "energy" of the motion
 		// update position and color
 		for (let i = 0; i < this.m_positions.length; i += 3) {
-			// For each vertex (particle), add a small random displacement
+			// For each vertex (particle), add a small random displacement // [-0.5, 0.5]
 			this.m_positions[i] +=     (Math.random() - 0.5) * displacementScale; // x
 			this.m_positions[i + 1] += (Math.random() - 0.5) * displacementScale; // y
 			this.m_positions[i + 2] += (Math.random() - 0.5) * displacementScale; // z
+
 			// compute the distance from the center.
 			let dist = Math.sqrt(this.m_positions[i] * this.m_positions[i] + this.m_positions[i + 1] * this.m_positions[i + 1] + this.m_positions[i + 2] * this.m_positions[i + 2]);
 			// reset to origin if moved to far.
@@ -140,12 +141,13 @@ class particleSystem {
 		}
 		this.m_geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
 		this.m_geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
 		this.m_velocity = new Float32Array(this.m_nParticles * 3);
 		for (let i = 0; i < this.m_velocity.length; i += 3) {
 			const V = this.getRandomVec()
-			this.m_velocity[i] = V[0]; // x
-			this.m_velocity[i + 1] = 0.5 + V[1]; // y
-			this.m_velocity[i + 2] = V[2]; // z
+			this.m_velocity[i] = V[0]; // vx
+			this.m_velocity[i + 1] = 1.5 + V[1]; // vy
+			this.m_velocity[i + 2] = V[2]; // vz
 		}
 
 		// Create a metallic material with a gold tint
@@ -167,7 +169,7 @@ class particleSystem {
 		for (let i = 0; i < this.m_positions.length; i += 3) {
 
 			this.m_velocity[i + 1] += a * dt;
-			this.m_positions[i] += this.m_velocity[i] * dt; // v_x
+			this.m_positions[i] +=     this.m_velocity[i] * dt; // v_x
 			this.m_positions[i + 1] += this.m_velocity[i + 1] * dt; // v_y
 			this.m_positions[i + 2] += this.m_velocity[i + 2] * dt; // v_z
 
@@ -280,14 +282,13 @@ class particleSystem {
 }
 
 let particleSys;
+let lastClick = 0;
 
 function onKeyDown(event) {
-    if (event.key == 'p') {
+	if (event.key == 'p') {
 		pause = !pause;
-    }
+	}
 }
-
-let lastClick = 0;
 
 function init() {
 
